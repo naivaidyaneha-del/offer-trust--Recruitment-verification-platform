@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Candidate Dashboard — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Candidate Dashboard</h3>
+    <p class="text-muted small mb-0">Verify job offers, inspect explainable risk signals, and control compensation privacy.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'verification:upload_offer' %}" class="btn btn-ot-primary">
+      <i class="bi bi-cloud-upload me-1"></i> Upload Offer PDF
+    </a>
+    <a href="{% url 'vault:salary_vault' %}" class="btn btn-outline-primary">
+      <i class="bi bi-lock me-1"></i> Salary Vault ({{ active_grants }} active)
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="ot-kpi-card">
+      <div class="ot-kpi-accent"></div>
+      <div class="small text-muted">Uploaded Offers</div>
+      <div class="h3 fw-bold mb-0">{{ stats.total_offers }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ot-kpi-card">
+      <div class="ot-kpi-accent" style="background: #059669;"></div>
+      <div class="small text-muted">Issuer Verified</div>
+      <div class="h3 fw-bold text-success mb-0">{{ stats.verified_offers }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ot-kpi-card">
+      <div class="ot-kpi-accent" style="background: #d97706;"></div>
+      <div class="small text-muted">Needs Review</div>
+      <div class="h3 fw-bold text-warning mb-0">{{ stats.needs_review }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ot-kpi-card">
+      <div class="ot-kpi-accent" style="background: #06b6d4;"></div>
+      <div class="small text-muted">Duplicate Alerts</div>
+      <div class="h3 fw-bold text-info mb-0">{{ stats.duplicate_alerts }}</div>
+    </div>
+  </div>
+</div>
+
+{% if demo_samples %}
+  <div class="ot-card p-3 mb-4 border-info bg-info-subtle bg-opacity-10">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <strong class="small"><i class="bi bi-file-earmark-pdf text-info me-1"></i>Hackathon Demo Kit (Synthetic PDFs)</strong>
+        <div class="text-muted" style="font-size: 0.8rem;">Download these clearly labelled synthetic letters to demonstrate Demo A (suspicious) and Demo B (legitimate) live.</div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for sample in demo_samples %}
+          <a href="{% url 'core:download_demo_sample' sample_key=sample.key %}" class="btn btn-sm btn-outline-{{ sample.badge }}">
+            <i class="bi bi-download me-1"></i>{{ sample.label }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="ot-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h5 class="fw-bold mb-0">My Analyzed &amp; Verified Offers</h5>
+    <div class="d-flex gap-2">
+      <div class="input-group input-group-sm" style="min-width: 220px;">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input id="offerTableSearch" type="search" class="form-control" placeholder="Search offers..." aria-label="Search offers">
+      </div>
+      <select id="offerStatusFilter" class="form-select form-select-sm" style="width: auto;" aria-label="Filter offers by status">
+        <option value="">All statuses</option>
+        <option value="VERIFIED">Verified</option>
+        <option value="PENDING_HR">Pending HR</option>
+        <option value="ANALYZED">Analyzed</option>
+        <option value="NEEDS_REVIEW">Needs review</option>
+        <option value="DISPUTED">Disputed</option>
+        <option value="REVOKED">Revoked</option>
+      </select>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0" id="candidateOffersTable">
+      <thead class="table-light small text-uppercase">
+        <tr>
+          <th>Offer</th>
+          <th>Company &amp; Role</th>
+          <th>Risk Indicator</th>
+          <th>Duplicate Check</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for offer in offers %}
+          <tr data-search="{{ offer.extracted_company_name|default:'' }} {{ offer.job_designation|default:'' }} {{ offer.risk_band }} {{ offer.verification_status }}" data-status="{{ offer.verification_status }}">
+            <td class="fw-semibold">#{{ offer.id }}</td>
+            <td>
+              <div class="fw-semibold">{{ offer.extracted_company_name|default:"Unspecified Company" }}</div>
+              <div class="small text-muted">{{ offer.job_designation|default:"Role not extracted" }}</div>
+            </td>
+            <td>
+              <span class="fw-bold">{{ offer.risk_score }}/100</span>
+              <span class="badge bg-light text-dark border ms-1">{{ offer.risk_band }}</span>
+            </td>
+            <td>
+              {% if offer.duplicate_status == "NONE" %}
+                <span class="badge bg-light text-secondary">None</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">{{ offer.get_duplicate_status_display }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% include "partials/status_badge.html" with status=offer.verification_status label=offer.get_verification_status_display %}
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{% url 'verification:offer_detail' offer_id=offer.id %}" class="btn btn-sm btn-outline-primary">Inspect</a>
+                {% if offer.passport %}
+                  <a href="{% url 'verification:passport_detail' passport_id=offer.passport.passport_id %}" class="btn btn-sm btn-ot-cyan">
+                    <i class="bi bi-qr-code"></i> Passport
+                  </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              No offers uploaded yet. <a href="{% url 'verification:upload_offer' %}">Upload your first offer PDF</a> to start verification.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Issued Digital Offer Passports</h5>
+      {% for p in passports %}
+        <div class="d-flex justify-content-between align-items-center border rounded-3 p-3 mb-2">
+          <div>
+            <div class="ot-mono fw-bold">{{ p.passport_id }}</div>
+            <div class="small text-muted">{{ p.issuing_company_name }} &middot; Verified {{ p.issued_at|date:"M d, Y" }}</div>
+          </div>
+          <a href="{% url 'verification:passport_detail' passport_id=p.passport_id %}" class="btn btn-sm btn-outline-primary">Open Passport</a>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">Passports are generated once an authorized company HR confirms an offer.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Fraud Reports</h5>
+        <a href="{% url 'trust_registry:fraud_center' %}" class="btn btn-sm btn-outline-danger">Open Fraud Center</a>
+      </div>
+      {% for fc in fraud_cases %}
+        <div class="d-flex justify-content-between align-items-center border rounded-3 p-3 mb-2">
+          <div>
+            <div class="fw-semibold small">{{ fc.case_number }} &middot; {{ fc.suspected_company_name }}</div>
+            <div class="text-muted small">{{ fc.title }}</div>
+          </div>
+          <a href="{% url 'trust_registry:case_detail' case_id=fc.id %}" class="btn btn-sm btn-outline-secondary">Track</a>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No fraud reports submitted. Use the Fraud Center if you receive a fee demand or impersonated offer.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

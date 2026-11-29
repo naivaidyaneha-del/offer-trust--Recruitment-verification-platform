@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}HR Dashboard — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">HR Verification Dashboard</h3>
+    <p class="text-muted small mb-0">Review incoming candidate offer verification requests and issue signed Digital Offer Passports.</p>
+  </div>
+</div>
+
+{% if hr_profile %}
+  <div class="ot-card p-3 mb-4 {% if hr_profile.is_authorized %}border-success{% else %}border-warning{% endif %}">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <div class="fw-bold">{{ hr_profile.company.name }} &middot; {{ hr_profile.designation }}</div>
+        <div class="small text-muted">
+          Official Email: <span class="ot-mono">{{ hr_profile.official_email }}</span> &middot;
+          Company Status: {{ hr_profile.company.get_verification_status_display }}
+        </div>
+      </div>
+      <div>
+        {% if hr_profile.is_authorized %}
+          <span class="badge bg-success fs-6"><i class="bi bi-patch-check-fill me-1"></i>Authorized HR Issuer</span>
+        {% else %}
+          <span class="badge bg-warning text-dark fs-6"><i class="bi bi-hourglass-split me-1"></i>{{ hr_profile.get_authority_status_display }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-warning">No HR profile is linked to this account yet.</div>
+{% endif %}
+
+<div class="ot-card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Incoming Offer Verification Queue</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light small text-uppercase">
+        <tr>
+          <th>Offer</th>
+          <th>Candidate</th>
+          <th>Role &amp; CTC</th>
+          <th>Reference</th>
+          <th>Risk Score</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for offer in pending_offers %}
+          <tr>
+            <td class="fw-semibold">#{{ offer.id }}</td>
+            <td>{{ offer.candidate_name|default:offer.candidate.display_name }}</td>
+            <td>
+              <div class="fw-semibold">{{ offer.job_designation|default:"Not extracted" }}</div>
+              <div class="small text-muted">{{ offer.annual_ctc_raw|default:"N/A" }}</div>
+            </td>
+            <td class="ot-mono">{{ offer.offer_reference_number|default:"N/A" }}</td>
+            <td>{{ offer.risk_score }}/100 ({{ offer.risk_band }})</td>
+            <td>{% include "partials/status_badge.html" with status=offer.verification_status label=offer.get_verification_status_display %}</td>
+            <td>
+              <a href="{% url 'verification:offer_detail' offer_id=offer.id %}" class="btn btn-sm btn-ot-primary">Review &amp; Decide</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No pending offers in your company queue.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Verification History</h5>
+      {% for offer in history_offers %}
+        <div class="d-flex justify-content-between align-items-center border rounded-3 p-3 mb-2">
+          <div>
+            <div class="fw-semibold small">Offer #{{ offer.id }} &middot; {{ offer.candidate_name|default:offer.candidate.display_name }}</div>
+            <div class="small text-muted">{{ offer.job_designation }} &middot; {{ offer.get_verification_status_display }}</div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'verification:offer_detail' offer_id=offer.id %}" class="btn btn-sm btn-outline-secondary">Details</a>
+            {% if offer.passport %}
+              <a href="{% url 'verification:passport_detail' passport_id=offer.passport.passport_id %}" class="btn btn-sm btn-outline-primary">Passport</a>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No completed HR verification decisions yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Authorized Salary Vault Shares Sent to You</h5>
+      {% for grant in shared_grants %}
+        <div class="d-flex justify-content-between align-items-center border rounded-3 p-3 mb-2">
+          <div>
+            <div class="fw-semibold small">{{ grant.candidate.display_name }} &middot; {{ grant.compensation_record.company_name }}</div>
+            <div class="small text-muted">Status: <strong>{{ grant.status_label }}</strong> &middot; Expires {{ grant.expires_at|date:"M d, Y H:i" }}</div>
+          </div>
+          <a href="{% url 'vault:consent_share_view' access_token=grant.access_token %}" class="btn btn-sm btn-ot-cyan">View Consented Data</a>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No candidates have shared compensation consent grants with {{ user.email }} yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

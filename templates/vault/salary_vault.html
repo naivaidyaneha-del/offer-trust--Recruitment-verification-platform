@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Privacy-First Salary Vault — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0"><i class="bi bi-lock-fill me-2 text-primary"></i>Privacy-First Salary Vault</h3>
+    <p class="text-muted small mb-0">
+      Your verified compensation stays private by default. Grant recipient-specific, field-scoped, time-limited, and revocable consent.
+    </p>
+  </div>
+  <div>
+    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+      <i class="bi bi-shield-check me-1"></i> DPDP Act 2023 Compliant
+    </span>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock me-1 text-primary"></i>Create Consent Grant</h5>
+      {% if records %}
+        <form method="post" id="consentGrantForm">
+          {% csrf_token %}
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Verified Compensation Record</label>
+            {{ form.compensation_record }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Authorized Recipient Email</label>
+            {{ form.recipient_email }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Recipient Organization</label>
+            {{ form.recipient_organization }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Purpose</label>
+            {{ form.purpose }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Fields to Disclose</label>
+            <div class="ot-vault-field-options border rounded p-2 small">
+              {% for choice in form.shared_fields %}
+                <div class="ot-vault-option">
+                  {{ choice.tag }}
+                  <label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Consent Expiry</label>
+            {{ form.expiry_hours }}
+          </div>
+          <button type="submit" class="btn btn-ot-primary w-100">
+            <i class="bi bi-key me-1"></i>Generate Protected Share Link
+          </button>
+        </form>
+      {% else %}
+        <div class="alert alert-info small mb-0">
+          <i class="bi bi-info-circle me-1"></i>
+          Compensation records appear here automatically once an authorized company HR verifies one of your uploaded offers.
+          <div class="mt-2">
+            <a href="{% url 'verification:upload_offer' %}" class="btn btn-sm btn-outline-info">Upload Offer PDF</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="ot-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Stored Verified Compensation Records</h5>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light small">
+            <tr>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Verified CTC</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in records %}
+              <tr>
+                <td class="fw-semibold">{{ rec.company_name }}</td>
+                <td>{{ rec.job_role }}</td>
+                <td class="fw-bold">{{ rec.annual_ctc_display }}</td>
+                <td>
+                  {% if rec.employer_confirmed %}
+                    <span class="badge bg-success">Employer Confirmed</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Pending</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-3">No verified compensation records yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ot-card p-4">
+      <h5 class="fw-bold mb-3">Active &amp; Past Consent Grants</h5>
+      {% for grant in grants %}
+        <div class="border rounded-3 p-3 mb-2">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div class="min-w-0 flex-grow-1">
+              <div class="fw-semibold small text-break">
+                {{ grant.recipient_email }} &middot; <span class="text-muted">{{ grant.recipient_organization }}</span>
+              </div>
+              <div class="small text-muted text-break">
+                Fields: <span class="ot-mono">{{ grant.shared_fields_json|join:", " }}</span> &middot;
+                Expires: {{ grant.expires_at|date:"M d, Y H:i" }} &middot;
+                Views: <strong>{{ grant.access_count }}</strong>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <span class="badge {% if grant.is_active %}bg-success{% elif grant.is_revoked %}bg-danger{% else %}bg-secondary{% endif %}">
+                {{ grant.status_label }}
+              </span>
+              {% if grant.is_active %}
+                <a href="{% url 'vault:consent_share_view' access_token=grant.access_token %}" class="btn btn-sm btn-outline-primary">Open</a>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary js-copy-vault-link"
+                        data-share-url="{{ request.scheme }}://{{ request.get_host }}{% url 'vault:consent_share_view' access_token=grant.access_token %}">
+                  <i class="bi bi-link-45deg"></i> Copy link
+                </button>
+                <form method="post" action="{% url 'vault:revoke_consent' grant_id=grant.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No consent grants created yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="ot-card p-4">
+  <h5 class="fw-bold mb-3">Salary Vault Access Audit Log</h5>
+  <div class="table-responsive">
+    <table class="table table-sm small mb-0 ot-audit-table">
+      <thead class="table-light">
+        <tr>
+          <th style="min-width:140px">Timestamp</th>
+          <th style="min-width:160px">Actor</th>
+          <th style="min-width:160px">Event</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in vault_audits %}
+          <tr>
+            <td class="text-muted text-nowrap">{{ ev.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td class="ot-mono text-break">{{ ev.actor_email }}</td>
+            <td><span class="badge bg-light text-dark border">{{ ev.action }}</span></td>
+            <td class="text-break">{{ ev.summary }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-3">No salary vault access events recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelectorAll(".js-copy-vault-link").forEach(function (button) {
+  button.addEventListener("click", function () {
+    var link = button.dataset.shareUrl;
+
+    function onCopied() {
+      var original = button.innerHTML;
+      button.innerHTML = '<i class="bi bi-check2"></i> Copied';
+      if (window.OT) OT.toast("Link Copied!", "Protected share link copied to clipboard.", "success", 3000);
+      setTimeout(function () { button.innerHTML = original; }, 1600);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(onCopied).catch(function() {
+        window.prompt("Copy this protected share link:", link);
+      });
+    } else {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = link;
+        ta.style.cssText = "position:fixed;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        onCopied();
+      } catch (_) {
+        window.prompt("Copy this protected share link:", link);
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

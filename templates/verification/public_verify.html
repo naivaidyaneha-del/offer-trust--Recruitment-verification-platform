@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Public Passport Verification — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="text-center mb-4">
+        <span class="badge bg-info text-dark mb-2">Minimal Non-Sensitive Public Proof</span>
+        <h2 class="fw-bold">Digital Offer Passport Verification</h2>
+        <p class="text-muted small">
+          Verify issuer confirmation status, Ed25519 cryptographic signature, and revocation state against Offer Trust's official record.
+        </p>
+      </div>
+
+      <div class="ot-card p-4 mb-4">
+        <form method="get" action="{% url 'verification:public_verify_landing' %}" id="passportVerifyForm" class="d-flex flex-column flex-sm-row gap-2">
+          <label class="visually-hidden" for="passportQuery">Passport ID, token, or scanned QR result</label>
+          <input id="passportQuery" type="text" name="q" value="{{ query|default:'' }}" class="form-control" placeholder="Passport ID (OT-PASS-...) or verification token" autocomplete="off" required>
+          <button type="submit" class="btn btn-ot-primary text-nowrap flex-shrink-0">
+            <i class="bi bi-search me-1"></i>Verify Record
+          </button>
+        </form>
+        <div class="ot-qr-scanner mt-3">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <div class="fw-semibold small"><i class="bi bi-qr-code-scan me-1 text-primary"></i>Scan a Digital Offer Passport</div>
+              <p class="text-muted small mb-0">Camera access starts only when you choose to scan. The QR is read on this device.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm" id="startPassportScanner">
+                <i class="bi bi-camera me-1"></i>Use Camera
+              </button>
+              <label class="btn btn-outline-secondary btn-sm mb-0" for="passportQrImage">
+                <i class="bi bi-image me-1"></i>Scan QR Image
+              </label>
+              <input type="file" id="passportQrImage" accept="image/*" class="visually-hidden">
+            </div>
+          </div>
+          <div id="passportScannerStatus" class="small mt-2" role="status" aria-live="polite"></div>
+          <div id="passportScanner" class="mt-2" hidden>
+            <video id="passportScannerVideo" class="ot-qr-video" playsinline muted aria-label="Camera view for scanning a passport QR code"></video>
+            <button type="button" class="btn btn-light btn-sm mt-2" id="stopPassportScanner">
+              <i class="bi bi-stop-circle me-1"></i>Stop Camera
+            </button>
+          </div>
+        </div>
+        {% if sample_passports %}
+          <div class="mt-2 small text-muted">
+            Demo Passports:
+            {% for sp in sample_passports %}
+              <a href="{% url 'verification:public_verify_token' token=sp.verification_token %}" class="ot-mono me-2">{{ sp.passport_id }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      {% if not_found_token %}
+        <div class="alert alert-danger shadow-sm">
+          <strong>Unrecognized Verification Token:</strong> No Digital Offer Passport matches this link.
+        </div>
+      {% elif verification_info %}
+        <div class="ot-card p-4 border-2 {% if verification_info.is_currently_valid %}border-success{% else %}border-danger{% endif %}">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <div class="small text-muted text-uppercase fw-bold">Verification Result</div>
+              <h4 class="fw-bold ot-mono mb-0">{{ verification_info.passport_id }}</h4>
+            </div>
+            {% if verification_info.is_currently_valid %}
+              <span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-patch-check-fill me-1"></i>VALID &amp; ISSUER CONFIRMED</span>
+            {% else %}
+              <span class="badge bg-danger fs-6 px-3 py-2"><i class="bi bi-x-octagon-fill me-1"></i>{{ verification_info.effective_status }}</span>
+            {% endif %}
+          </div>
+
+          <div class="alert {% if verification_info.signature_valid %}alert-success{% else %}alert-danger{% endif %} small">
+            <i class="bi bi-key-fill me-1"></i>{{ verification_info.verification_note }}
+          </div>
+
+          {% if verification_info.revocation_reason %}
+            <div class="alert alert-danger small">
+              <strong>Revocation Notice:</strong> {{ verification_info.revocation_reason }}
+            </div>
+          {% endif %}
+
+          <table class="table table-sm small mb-3">
+            <tbody>
+              <tr>
+                <th class="text-muted" style="width: 38%;">Issuing Company</th>
+                <td class="fw-semibold">{{ verification_info.issuing_company_name }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Company CIN</th>
+                <td class="ot-mono">{{ verification_info.issuing_company_cin|default:"Not Provided" }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Confirming Authority</th>
+                <td>{{ verification_info.hr_verifier_role }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Issued At</th>
+                <td>{{ verification_info.issued_at|date:"Y-m-d H:i UTC" }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Expires At</th>
+                <td>{{ verification_info.expires_at|date:"Y-m-d H:i UTC" }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Document SHA-256</th>
+                <td class="ot-mono text-break">{{ verification_info.document_fingerprint }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="alert alert-light border small mb-0">
+            <i class="bi bi-shield-lock me-1"></i>
+            <strong>Privacy Safeguard:</strong> Public QR verification intentionally omits the original offer PDF, candidate personal contact information, and salary details.
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

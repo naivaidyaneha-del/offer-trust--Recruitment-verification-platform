@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Fraud Reporting Center — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Evidence-Based Fraud Reporting Center</h3>
+    <p class="text-muted small mb-0">
+      Submit suspected recruitment fraud with evidence. Reports remain private allegations until independently investigated and verified.
+    </p>
+  </div>
+  <a href="{% url 'trust_registry:public_registry' %}" class="btn btn-outline-primary">
+    <i class="bi bi-journal-check me-1"></i>View Public Trust Registry
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="ot-card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-flag-fill text-danger me-1"></i>Report Suspicious Activity</h5>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Suspected / Impersonated Company Name</label>
+          {{ form.suspected_company_name }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Suspicious Domain or Email Used</label>
+          {{ form.suspected_domain_or_email }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Related Offer (Optional)</label>
+          {{ form.offer }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Report Title</label>
+          {{ form.title }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Detailed Description</label>
+          {{ form.description }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Supporting Evidence (Optional PDF/Image/TXT)</label>
+          {{ form.evidence_file }}
+          {% if form.evidence_file.errors %}<div class="text-danger small">{{ form.evidence_file.errors }}</div>{% endif %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Evidence Description</label>
+          {{ form.evidence_description }}
+        </div>
+        <button type="submit" class="btn btn-danger w-100">Submit Evidence-Backed Report</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="ot-card p-4">
+      <h5 class="fw-bold mb-3">Tracked Cases</h5>
+      {% for fc in cases %}
+        <div class="border rounded-3 p-3 mb-2">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-bold small">{{ fc.case_number }} &middot; {{ fc.suspected_company_name }}</div>
+              <div class="small">{{ fc.title }}</div>
+              <div class="text-muted small">{{ fc.get_category_display }} &middot; {{ fc.created_at|date:"M d, Y" }}</div>
+            </div>
+            <div class="text-end">
+              {% include "partials/status_badge.html" with status=fc.allegation_status label=fc.get_allegation_status_display %}
+              <div class="mt-2">
+                <a href="{% url 'trust_registry:case_detail' case_id=fc.id %}" class="btn btn-sm btn-outline-primary">Open Dossier</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No fraud cases recorded under your scope.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

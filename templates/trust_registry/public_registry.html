@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Public Evidence-Based Trust Registry — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+          <span class="badge bg-primary mb-1">Responsible Design</span>
+          <h2 class="fw-bold mb-1">Evidence-Based Trust Registry</h2>
+          <p class="text-muted small mb-0">
+            Offer Trust separates unverified allegations ({{ pending_allegations_count }} currently under private review)
+            from verified, evidence-backed warnings published after investigation and right-of-reply.
+          </p>
+        </div>
+      </div>
+
+      <div class="ot-card p-3 mb-4">
+        <form method="get" class="d-flex gap-2">
+          <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search verified warnings by company name, domain, or keyword...">
+          <button type="submit" class="btn btn-ot-primary">Search</button>
+        </form>
+      </div>
+
+      {% for w in verified_warnings %}
+        <div class="ot-card p-4 mb-3 border-start border-4 border-danger">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div>
+              <span class="badge bg-danger me-1">Verified Warning</span>
+              <span class="ot-mono small text-muted">{{ w.case_number }}</span>
+            </div>
+            <span class="small text-muted">Published {{ w.warning_published_at|date:"M d, Y" }} &middot; Next Review {{ w.next_review_due_at }}</span>
+          </div>
+          <h5 class="fw-bold mb-1">{{ w.suspected_company_name }}</h5>
+          {% if w.suspected_domain_or_email %}
+            <div class="small text-muted mb-2">Reported contact/domain: <span class="ot-mono">{{ w.suspected_domain_or_email }}</span></div>
+          {% endif %}
+          <p class="mb-2">{{ w.public_warning_summary }}</p>
+          <div class="small text-muted">
+            <i class="bi bi-info-circle me-1"></i>Verified findings are subject to periodic review and formal company appeals. Candidate personal data is never exposed.
+          </div>
+        </div>
+      {% empty %}
+        <div class="ot-card p-5 text-center text-muted">
+          <i class="bi bi-journal-check fs-1 d-block mb-2 text-primary"></i>
+          No verified public warnings match your search. Unverified complaints are never auto-published as blacklists.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

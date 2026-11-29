@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Upload Offer PDF — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="ot-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h3 class="fw-bold mb-1">Upload Offer Letter for Intelligence Analysis</h3>
+          <p class="text-muted small mb-0">
+            Your PDF is stored privately, fingerprinted via SHA-256, checked for duplicates, and scanned for explainable risk signals.
+          </p>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div id="offer-dropzone" class="ot-dropzone mb-3">
+          <i class="bi bi-file-earmark-pdf text-primary" style="font-size: 2.5rem;"></i>
+          <h6 class="fw-bold mt-2 mb-1">Drag &amp; Drop your PDF Offer Letter here</h6>
+          <p class="text-muted small mb-3">PDF only (max 10 MB). Sensitive files are never exposed publicly.</p>
+          <div class="mx-auto" style="max-width: 380px;">
+            {{ form.offer_pdf }}
+          </div>
+          <div id="selected-file-label" class="small text-primary fw-semibold mt-2"></div>
+          {% if form.offer_pdf.errors %}
+            <div class="text-danger small mt-2">{{ form.offer_pdf.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Optional: Select Registered Company Hint</label>
+          {{ form.company }}
+          <div class="form-text small">Leave as auto-detect to let Document Intelligence match the employer domain/name automatically.</div>
+        </div>
+
+        <button type="submit" class="btn btn-ot-primary btn-lg w-100">
+          <i class="bi bi-cpu me-2"></i>Run Document Intelligence &amp; Risk Analysis
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+<aside class="ot-sidebar">
+  <div class="px-2 mb-3">
+    <div class="text-uppercase text-info fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.08em;">
+      {{ user.get_role_display }} Workspace
+    </div>
+    <div class="fw-semibold text-white small mt-1">{{ user.email }}</div>
+  </div>
+
+  <nav class="nav flex-column">
+    {% if user.role == "CANDIDATE" %}
+      <a class="nav-link {% if request.resolver_match.url_name == 'candidate_dashboard' %}active{% endif %}" href="{% url 'core:candidate_dashboard' %}">
+        <i class="bi bi-grid-1x2"></i> Candidate Dashboard
+      </a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'upload_offer' %}active{% endif %}" href="{% url 'verification:upload_offer' %}">
+        <i class="bi bi-file-earmark-arrow-up"></i> Upload Offer PDF
+      </a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'salary_vault' %}active{% endif %}" href="{% url 'vault:salary_vault' %}">
+        <i class="bi bi-lock"></i> Salary Vault
+      </a>
+    {% elif user.role == "HR" %}
+      <a class="nav-link {% if request.resolver_match.url_name == 'hr_dashboard' %}active{% endif %}" href="{% url 'core:hr_dashboard' %}">
+        <i class="bi bi-person-badge"></i> HR Verification Queue
+      </a>
+    {% elif user.role == "COMPANY" %}
+      <a class="nav-link {% if request.resolver_match.url_name == 'company_dashboard' %}active{% endif %}" href="{% url 'core:company_dashboard' %}">
+        <i class="bi bi-building-check"></i> Company Identity & HR
+      </a>
+    {% elif user.role == "ADMIN" %}
+      <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'core:admin_dashboard' %}">
+        <i class="bi bi-shield-lock"></i> Admin Oversight
+      </a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'upload_offer' %}active{% endif %}" href="{% url 'verification:upload_offer' %}">
+        <i class="bi bi-file-earmark-arrow-up"></i> Analyze Offer PDF
+      </a>
+    {% endif %}
+
+    <hr class="border-secondary opacity-25 my-2">
+    <a class="nav-link {% if 'fraud' in request.path or 'cases' in request.path %}active{% endif %}" href="{% url 'trust_registry:fraud_center' %}">
+      <i class="bi bi-flag"></i> Fraud Center
+    </a>
+    <a class="nav-link {% if 'registry' in request.path %}active{% endif %}" href="{% url 'trust_registry:public_registry' %}">
+      <i class="bi bi-journal-medical"></i> Public Trust Registry
+    </a>
+    <a class="nav-link {% if 'verify' in request.path %}active{% endif %}" href="{% url 'verification:public_verify_landing' %}">
+      <i class="bi bi-qr-code-scan"></i> Verify QR Passport
+    </a>
+  </nav>
+
+  <div class="mt-4 p-3 rounded-3" style="background: rgba(255,255,255,0.05); font-size: 0.78rem;">
+    <div class="fw-semibold text-info mb-1"><i class="bi bi-shield-shaded me-1"></i> Trust Principle</div>
+    <div class="text-light opacity-75">
+      Verify at the source. Explain every warning. Protect candidate privacy.
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Admin Oversight — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Offer Trust — Admin Oversight &amp; Analytics</h3>
+    <p class="text-muted small mb-0">Live database counts, company/HR verification approvals, fraud investigations, appeals, and audit logs.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="ot-kpi-card">
+      <div class="ot-kpi-accent"></div>
+      <div class="small text-muted">Offer Documents</div>
+      <div class="h3 fw-bold mb-0">{{ metrics.total_offers }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ot-kpi-card">
+      <div class="ot-kpi-accent" style="background: #059669;"></div>
+      <div class="small text-muted">Issuer Verified</div>
+      <div class="h3 fw-bold text-success mb-0">{{ metrics.verified_offers }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ot-kpi-card">
+      <div class="ot-kpi-accent" style="background: #d97706;"></div>
+      <div class="small text-muted">Pending Review</div>
+      <div class="h3 fw-bold text-warning mb-0">{{ metrics.pending_review }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ot-kpi-card">
+      <div class="ot-kpi-accent" style="background: #06b6d4;"></div>
+      <div class="small text-muted">Duplicate Alerts</div>
+      <div class="h3 fw-bold text-info mb-0">{{ metrics.duplicate_alerts }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="ot-card p-3 h-100">
+      <h6 class="fw-bold mb-2">Offers by Verification Status</h6>
+      <canvas id="offersStatusChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="ot-card p-3 h-100">
+      <h6 class="fw-bold mb-2">Risk Band Distribution</h6>
+      <canvas id="riskBandChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="ot-card p-3 h-100">
+      <h6 class="fw-bold mb-2">Fraud Cases by Category</h6>
+      <canvas id="fraudCategoryChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="ot-card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Company Identity Approvals</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light small text-uppercase">
+        <tr>
+          <th>Company</th>
+          <th>Domain &amp; CIN</th>
+          <th>MCA Check</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for comp in companies %}
+          <tr>
+            <td class="fw-semibold">{{ comp.name }}</td>
+            <td class="ot-mono small">{{ comp.official_domain }}<br>{{ comp.cin_number|default:"No CIN" }}</td>
+            <td><span class="badge bg-light text-dark border">{{ comp.mca_check_status }}</span></td>
+            <td>{% include "partials/status_badge.html" with status=comp.verification_status label=comp.get_verification_status_display %}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <form method="post" action="{% url 'core:admin_company_action' company_id=comp.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="verify">
+                  <button type="submit" class="btn btn-sm btn-success">Verify</button>
+                </form>
+                <form method="post" action="{% url 'core:admin_company_action' company_id=comp.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="dispute">
+                  <button type="submit" class="btn btn-sm btn-outline-warning">Dispute</button>
+                </form>
+                <form method="post" action="{% url 'core:admin_company_action' company_id=comp.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="suspend">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Suspend</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Fraud Investigations ({{ metrics.open_cases }} Open)</h5>
+        <a href="{% url 'trust_registry:fraud_center' %}" class="btn btn-sm btn-outline-primary">All Cases</a>
+      </div>
+      {% for fc in fraud_cases %}
+        <div class="d-flex justify-content-between align-items-center border rounded-3 p-2 mb-2">
+          <div>
+            <div class="fw-semibold small">{{ fc.case_number }} &middot; {{ fc.suspected_company_name }}</div>
+            <div class="small text-muted">{{ fc.get_allegation_status_display }}</div>
+          </div>
+          <a href="{% url 'trust_registry:case_detail' case_id=fc.id %}" class="btn btn-sm btn-ot-primary">Investigate</a>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No fraud cases filed.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3">HR Representative Oversight</h5>
+      {% for hr in hr_profiles %}
+        <div class="d-flex justify-content-between align-items-center border rounded-3 p-2 mb-2">
+          <div>
+            <div class="fw-semibold small">{{ hr.user.display_name }} ({{ hr.company.name }})</div>
+            <div class="ot-mono small text-muted">{{ hr.official_email }} &middot; {{ hr.get_authority_status_display }}</div>
+          </div>
+          <div class="d-flex gap-1">
+            <form method="post" action="{% url 'core:authorize_hr_member' hr_id=hr.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="authorize">
+              <button type="submit" class="btn btn-sm btn-outline-success">Authorize</button>
+            </form>
+            <form method="post" action="{% url 'core:authorize_hr_member' hr_id=hr.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="revoke">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No HR profiles found.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="ot-card p-4">
+  <h5 class="fw-bold mb-3">Immutable Audit Trail (Latest 25 Events)</h5>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Timestamp</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Target</th>
+          <th>Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in audit_events %}
+          <tr>
+            <td class="text-nowrap text-muted">{{ ev.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td class="ot-mono">{{ ev.actor_email|default:"Anonymous/System" }}</td>
+            <td><span class="badge bg-light text-dark border">{{ ev.action }}</span></td>
+            <td class="ot-mono">{{ ev.target_model }}#{{ ev.target_id }}</td>
+            <td>{{ ev.summary }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No audit events recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ chart_payload|json_script:"admin-chart-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const el = document.getElementById("admin-chart-data");
+  if (!el || typeof Chart === "undefined") return;
+  const payload = JSON.parse(el.textContent);
+
+  const makeChart = (canvasId, labels, values, colors, type = "doughnut") => {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+    new Chart(ctx, {
+      type,
+      data: {
+        labels: labels.length ? labels : ["No Data"],
+        datasets: [{ data: values.length ? values : [0], backgroundColor: colors }]
+      },
+      options: { plugins: { legend: { position: "bottom" } } }
+    });
+  };
+
+  makeChart("offersStatusChart", payload.status_labels, payload.status_values, ["#059669", "#06b6d4", "#d97706", "#dc2626", "#2563eb"]);
+  makeChart("riskBandChart", payload.risk_labels, payload.risk_values, ["#10b981", "#f59e0b", "#ef4444"]);
+  makeChart("fraudCategoryChart", payload.case_labels, payload.case_values, ["#dc2626", "#2563eb", "#06b6d4", "#d97706", "#64748b"], "bar");
+});
+</script>
+{% endblock %}

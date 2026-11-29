@@ -1,0 +1,1 @@
+"""Trust registry app initialization."""

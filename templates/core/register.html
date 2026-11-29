@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="ot-card p-4">
+        <h3 class="fw-bold mb-1">Create Offer Trust Account</h3>
+        <p class="text-muted small mb-4">Choose your role: Candidate, Company Representative, or HR Representative.</p>
+
+        <form method="post">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Full Name</label>
+              {{ form.full_name }}
+              <div class="text-danger small">{{ form.full_name.errors }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Email Address</label>
+              {{ form.email }}
+              <div class="text-danger small">{{ form.email.errors }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Account Role</label>
+              {{ form.role }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Phone (Optional)</label>
+              {{ form.phone }}
+            </div>
+          </div>
+
+          <div id="company-fields" class="mt-3 p-3 rounded-3 bg-light border d-none">
+            <h6 class="fw-bold small text-uppercase text-primary mb-2">Company Identity Details</h6>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small">Company Name</label>
+                {{ form.company_name }}
+                <div class="text-danger small">{{ form.company_name.errors }}</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Official Corporate Domain</label>
+                {{ form.official_domain }}
+                <div class="text-danger small">{{ form.official_domain.errors }}</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label small">CIN (Optional for India MCA Cross-Check)</label>
+                {{ form.cin_number }}
+              </div>
+            </div>
+          </div>
+
+          <div id="hr-fields" class="mt-3 p-3 rounded-3 bg-light border d-none">
+            <h6 class="fw-bold small text-uppercase text-info mb-2">HR Company Affiliation</h6>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small">Employer Company</label>
+                {{ form.hr_company }}
+                <div class="text-danger small">{{ form.hr_company.errors }}</div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small">Designation</label>
+                {{ form.hr_designation }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small">Employee ID</label>
+                {{ form.hr_employee_id }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Password</label>
+              {{ form.password1 }}
+              <div class="text-danger small">{{ form.password1.errors }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Confirm Password</label>
+              {{ form.password2 }}
+              <div class="text-danger small">{{ form.password2.errors }}</div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-ot-primary w-100 mt-4 py-2">Register &amp; Continue</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const roleSelect = document.getElementById("id_role_select");
+  const compFields = document.getElementById("company-fields");
+  const hrFields = document.getElementById("hr-fields");
+  const sync = () => {
+    const val = roleSelect.value;
+    compFields.classList.toggle("d-none", val !== "COMPANY");
+    hrFields.classList.toggle("d-none", val !== "HR");
+  };
+  roleSelect.addEventListener("change", sync);
+  sync();
+});
+</script>
+{% endblock %}

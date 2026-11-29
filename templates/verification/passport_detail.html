@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Digital Offer Passport {{ passport.passport_id }} — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Digital Offer Passport</h3>
+    <p class="text-muted small mb-0">Issuer-confirmed cryptographic proof verifiable via QR code without leaking private salary or PDF files.</p>
+  </div>
+  <a href="{% url 'verification:offer_detail' offer_id=passport.offer_id %}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back to Offer #{{ passport.offer_id }}
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="ot-passport-card p-4">
+      <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+          <div class="text-uppercase text-info small fw-bold">Offer Trust Verified Record</div>
+          <h4 class="fw-bold ot-mono mb-0">{{ passport.passport_id }}</h4>
+        </div>
+        {% if verification_info.is_currently_valid %}
+          <span class="badge bg-success fs-6"><i class="bi bi-patch-check-fill me-1"></i>ISSUER CONFIRMED</span>
+        {% else %}
+          <span class="badge bg-danger fs-6">{{ verification_info.effective_status }}</span>
+        {% endif %}
+      </div>
+
+      <div class="row g-3 align-items-center">
+        <div class="col-sm-4 text-center">
+          <div class="bg-white rounded-4 p-2 d-inline-block shadow-sm">
+            <img src="{% url 'verification:passport_qr' passport_id=passport.passport_id %}" alt="Digital Offer Passport QR" style="width: 170px; height: 170px;">
+          </div>
+          <div class="small text-info mt-2">Scan to verify live status</div>
+        </div>
+        <div class="col-sm-8 small">
+          <div class="py-1 border-bottom border-white border-opacity-10 d-flex justify-content-between">
+            <span class="opacity-75">Issuing Company</span>
+            <strong>{{ passport.issuing_company_name }}</strong>
+          </div>
+          <div class="py-1 border-bottom border-white border-opacity-10 d-flex justify-content-between">
+            <span class="opacity-75">Company CIN</span>
+            <span class="ot-mono">{{ passport.issuing_company_cin|default:"Not Provided" }}</span>
+          </div>
+          <div class="py-1 border-bottom border-white border-opacity-10 d-flex justify-content-between">
+            <span class="opacity-75">Confirmed By</span>
+            <span>{{ passport.hr_verifier_name }} ({{ passport.hr_verifier_role }})</span>
+          </div>
+          <div class="py-1 border-bottom border-white border-opacity-10 d-flex justify-content-between">
+            <span class="opacity-75">Issued Timestamp</span>
+            <span>{{ passport.issued_at|date:"Y-m-d H:i UTC" }}</span>
+          </div>
+          <div class="py-1 border-bottom border-white border-opacity-10 d-flex justify-content-between">
+            <span class="opacity-75">Expires At</span>
+            <span>{{ passport.expires_at|date:"Y-m-d H:i UTC" }}</span>
+          </div>
+          <div class="py-1 d-flex justify-content-between">
+            <span class="opacity-75">Signature Status</span>
+            <span class="text-info fw-semibold">
+              {% if verification_info.signature_valid %}Valid ({{ passport.signature_algorithm }}){% else %}Invalid{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-top border-white border-opacity-10 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <div class="ot-mono small text-truncate" style="max-width: 360px;">{{ public_verify_url }}</div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-outline-light" data-copy-text="{{ public_verify_url }}">
+            <i class="bi bi-clipboard me-1"></i>Copy Verify URL
+          </button>
+          <a href="{% url 'verification:public_verify_token' token=passport.verification_token %}" class="btn btn-sm btn-ot-cyan">
+            Open Public Page
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="ot-card p-4 mb-4">
+      <h5 class="fw-bold mb-2">Cryptographically Signed Receipt</h5>
+      <p class="small text-muted">
+        Signed with key <span class="ot-mono">{{ passport.key_id }}</span>. Private salary and full PDF contents are excluded from the public receipt.
+      </p>
+      <div class="mb-2 small">
+        <strong>Document SHA-256:</strong>
+        <div class="ot-mono text-break bg-light p-2 rounded border">{{ passport.document_fingerprint }}</div>
+      </div>
+      <div class="mb-2 small">
+        <strong>Ed25519 Signature (Base64):</strong>
+        <div class="ot-mono text-break bg-light p-2 rounded border">{{ passport.cryptographic_signature }}</div>
+      </div>
+      <div class="small text-muted">Public verification scans recorded: <strong>{{ passport.verification_count }}</strong></div>
+    </div>
+
+    {% if can_revoke %}
+      <div class="ot-card p-4 border-danger">
+        <h6 class="fw-bold text-danger mb-2">Revoke Offer Passport</h6>
+        <p class="small text-muted">If the offer was rescinded or issued erroneously, revoke the passport immediately.</p>
+        <form method="post" action="{% url 'verification:revoke_passport' passport_id=passport.passport_id %}">
+          {% csrf_token %}
+          <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="Revocation reason..." required>
+          <button type="submit" class="btn btn-sm btn-danger w-100">Revoke Passport</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

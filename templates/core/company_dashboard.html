@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Company Dashboard — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Company Identity &amp; HR Governance</h3>
+    <p class="text-muted small mb-0">Manage corporate identity, India CIN cross-checks, authorized HR issuers, and fraud case responses.</p>
+  </div>
+  {% if company %}
+    {% include "partials/status_badge.html" with status=company.verification_status label=company.get_verification_status_display %}
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Official Company Identity</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Display Name</label>
+            {{ form.name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Registered Legal Name</label>
+            {{ form.legal_name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">CIN (Corporate Identification Number)</label>
+            {{ form.cin_number }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Official Email Domain</label>
+            {{ form.official_domain }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Website</label>
+            {{ form.website }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Industry</label>
+            {{ form.industry }}
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Headquarters</label>
+            {{ form.headquarters }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-ot-primary mt-3">Save Identity &amp; Run CIN Cross-Check</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-2">India MCA / CIN Cross-Check</h5>
+      <p class="small text-muted">{{ cin_report.summary }}</p>
+      {% if cin_report.decoded %}
+        <ul class="list-group list-group-flush small mb-3">
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-muted">Status</span><strong>{{ cin_report.decoded.listing_status }} / {{ cin_report.decoded.company_class }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-muted">State / RoC</span><strong>{{ cin_report.decoded.state_name }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-muted">Incorporation Year</span><strong>{{ cin_report.decoded.incorporation_year }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-muted">NIC Code</span><strong class="ot-mono">{{ cin_report.decoded.nic_industry_code }}</strong>
+          </li>
+        </ul>
+      {% endif %}
+      <div class="alert alert-light border small mb-2">
+        <i class="bi bi-info-circle me-1"></i>{{ cin_report.honesty_note }}
+      </div>
+      <a href="{{ cin_report.mca_portal_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-box-arrow-up-right me-1"></i>Official MCA Master Data Portal
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="ot-card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Authorized HR Representatives</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light small text-uppercase">
+        <tr>
+          <th>HR Name</th>
+          <th>Official Email</th>
+          <th>Designation</th>
+          <th>Authority Status</th>
+          <th>Manage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for hr in hr_members %}
+          <tr>
+            <td class="fw-semibold">{{ hr.user.display_name }}</td>
+            <td class="ot-mono">{{ hr.official_email }}</td>
+            <td>{{ hr.designation }}</td>
+            <td>{% include "partials/status_badge.html" with status=hr.authority_status label=hr.get_authority_status_display %}</td>
+            <td>
+              <div class="d-flex gap-2">
+                {% if hr.authority_status != "AUTHORIZED" %}
+                  <form method="post" action="{% url 'core:authorize_hr_member' hr_id=hr.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="authorize">
+                    <button type="submit" class="btn btn-sm btn-success">Authorize</button>
+                  </form>
+                {% endif %}
+                {% if hr.authority_status != "REVOKED" %}
+                  <form method="post" action="{% url 'core:authorize_hr_member' hr_id=hr.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="revoke">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No HR accounts affiliated with this company yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Company Offer Verification Records</h5>
+      {% for offer in company_offers %}
+        <div class="d-flex justify-content-between align-items-center border rounded-3 p-2 mb-2">
+          <div>
+            <div class="fw-semibold small">Offer #{{ offer.id }} &middot; {{ offer.job_designation|default:"Role" }}</div>
+            <div class="small text-muted">{{ offer.get_verification_status_display }}</div>
+          </div>
+          <a href="{% url 'verification:offer_detail' offer_id=offer.id %}" class="btn btn-sm btn-outline-primary">Inspect</a>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No recruitment offer records linked yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Fraud Reports Mentioning Company</h5>
+      {% for fc in fraud_cases %}
+        <div class="d-flex justify-content-between align-items-center border rounded-3 p-2 mb-2">
+          <div>
+            <div class="fw-semibold small">{{ fc.case_number }} &middot; {{ fc.title }}</div>
+            <div class="small text-muted">{{ fc.get_allegation_status_display }}</div>
+          </div>
+          <a href="{% url 'trust_registry:case_detail' case_id=fc.id %}" class="btn btn-sm btn-outline-warning">Respond / Appeal</a>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No fraud reports referencing your company.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

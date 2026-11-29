@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}Offer #{{ offer.id }} Verification Result — Offer Trust{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">
+      Offer #{{ offer.id }} &middot; {{ offer.extracted_company_name|default:"Unspecified Company" }}
+    </h3>
+    <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+      {% include "partials/status_badge.html" with status=offer.verification_status label=offer.get_verification_status_display %}
+      <span>&middot;</span>
+      <span>Uploaded {{ offer.created_at|date:"M d, Y H:i" }}</span>
+      {% if primary_doc %}
+        <span>&middot;</span>
+        <span class="ot-mono">SHA-256: {{ primary_doc.sha256_hash|truncatechars:18 }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    {% if primary_doc %}
+      <a href="{% url 'verification:download_document' doc_id=primary_doc.id %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-download me-1"></i>Private PDF
+      </a>
+    {% endif %}
+    {% if passport %}
+      <a href="{% url 'verification:passport_detail' passport_id=passport.passport_id %}" class="btn btn-sm btn-ot-cyan">
+        <i class="bi bi-qr-code me-1"></i>View Digital Offer Passport
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Separate Duplicate Alert Banner -->
+{% if offer.duplicate_status != "NONE" %}
+  <div class="alert alert-warning border-warning shadow-sm mb-4">
+    <div class="d-flex align-items-start gap-2">
+      <i class="bi bi-files fs-4"></i>
+      <div class="flex-grow-1">
+        <h6 class="fw-bold mb-1">Duplicate / Template Similarity Alert ({{ offer.get_duplicate_status_display }})</h6>
+        <p class="small mb-2">
+          Separate from the fraud risk score: a matching or similar document already exists in Offer Trust.
+          Duplicate alerts flag documents for review and do <strong>not</strong> automatically classify an offer as fraudulent.
+        </p>
+        <ul class="small mb-0">
+          {% for m in offer.duplicate_matches_json %}
+            <li>
+              <strong>{{ m.match_type }}</strong>
+              {% if m.similarity_percent %}({{ m.similarity_percent }}% RapidFuzz similarity){% endif %}
+              — Matched Offer #{{ m.matched_offer_id }} ({{ m.matched_company }}, Ref: {{ m.matched_reference }}): {{ m.explanation }}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <!-- Explainable Fraud Risk Engine -->
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="fw-bold mb-0"><i class="bi bi-shield-exclamation me-1 text-primary"></i>Offer Risk Analysis</h5>
+        <span class="badge {% if offer.risk_score >= 60 %}bg-danger{% elif offer.risk_score >= 30 %}bg-warning text-dark{% else %}bg-success{% endif %} fs-6">
+          {{ offer.risk_score }}/100
+        </span>
+      </div>
+      <div class="small fw-semibold mb-2">{{ offer.get_risk_band_display }}</div>
+      <div class="ot-risk-meter mb-3">
+        <div class="h-100 {% if offer.risk_score >= 60 %}bg-danger{% elif offer.risk_score >= 30 %}bg-warning{% else %}bg-success{% endif %}"
+             style="width: {{ offer.risk_score }}%;"></div>
+      </div>
+
+      <div class="alert alert-light border small mb-3">
+        <strong>Notice:</strong> {{ risk_disclaimer }}
+      </div>
+
+      <h6 class="fw-bold small text-uppercase text-muted">Triggered Risk Signals</h6>
+      {% if offer.risk_signals_json %}
+        {% for sig in offer.risk_signals_json %}
+          <div class="border rounded-3 p-2 mb-2 {% if sig.severity == 'danger' %}border-danger bg-danger-subtle bg-opacity-10{% else %}border-warning bg-warning-subtle bg-opacity-10{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-semibold small">{{ sig.title }}</span>
+              <span class="badge bg-dark">+{{ sig.points }} pts</span>
+            </div>
+            <div class="small text-muted mt-1">{{ sig.explanation }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-success small mb-3">
+          Zero rule-based risk signals triggered, and offer has issuer confirmation.
+        </div>
+      {% endif %}
+
+      <div class="mt-3 p-3 rounded-3 bg-primary-subtle bg-opacity-25 border border-primary-subtle">
+        <div class="small fw-bold text-primary">Recommended Next Action</div>
+        <div class="small">{{ offer.recommended_action }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extracted Document Intelligence -->
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-file-text me-1 text-info"></i>Extracted Document Information</h5>
+        {% if primary_doc %}
+          <span class="badge bg-light text-dark border">
+            {{ primary_doc.extraction_method }} &middot; {{ primary_doc.extraction_confidence }} Confidence
+          </span>
+        {% endif %}
+      </div>
+      <p class="small text-muted">
+        Missing or uncertain fields are explicitly marked below and never fabricated.
+      </p>
+
+      <table class="table table-sm align-middle small">
+        <tbody>
+          <tr>
+            <th class="text-muted" style="width: 38%;">Company Name</th>
+            <td class="fw-semibold">{{ offer.extracted_company_name|default:"Missing / Not Found" }}</td>
+            <td class="text-end"><span class="badge bg-light text-dark border">{{ field_status.company_name|default:"-" }}</span></td>
+          </tr>
+          <tr>
+            <th class="text-muted">Candidate Name</th>
+            <td>{{ offer.candidate_name|default:"Missing / Not Found" }}</td>
+            <td class="text-end"><span class="badge bg-light text-dark border">{{ field_status.candidate_name|default:"-" }}</span></td>
+          </tr>
+          <tr>
+            <th class="text-muted">Job Designation</th>
+            <td>{{ offer.job_designation|default:"Missing / Not Found" }}</td>
+            <td class="text-end"><span class="badge bg-light text-dark border">{{ field_status.job_designation|default:"-" }}</span></td>
+          </tr>
+          <tr>
+            <th class="text-muted">Annual CTC</th>
+            <td class="fw-semibold">{{ offer.annual_ctc_raw|default:"Missing / Not Found" }}</td>
+            <td class="text-end"><span class="badge bg-light text-dark border">{{ field_status.annual_ctc|default:"-" }}</span></td>
+          </tr>
+          <tr>
+            <th class="text-muted">Offer Date</th>
+            <td>{{ offer.offer_date|default:"Missing / Uncertain" }}</td>
+            <td class="text-end"><span class="badge bg-light text-dark border">{{ field_status.offer_date|default:"-" }}</span></td>
+          </tr>
+          <tr>
+            <th class="text-muted">Joining Date</th>
+            <td>{{ offer.joining_date|default:"Missing / Uncertain" }}</td>
+            <td class="text-end"><span class="badge bg-light text-dark border">{{ field_status.joining_date|default:"-" }}</span></td>
+          </tr>
+          <tr>
+            <th class="text-muted">Offer Reference No.</th>
+            <td class="ot-mono">{{ offer.offer_reference_number|default:"Missing / Not Found" }}</td>
+            <td class="text-end"><span class="badge bg-light text-dark border">{{ field_status.offer_reference_number|default:"-" }}</span></td>
+          </tr>
+          <tr>
+            <th class="text-muted">Recruiter Email</th>
+            <td class="ot-mono">{{ offer.recruiter_email|default:"Missing / Not Found" }}</td>
+            <td class="text-end"><span class="badge bg-light text-dark border">{{ field_status.recruiter_email|default:"-" }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      {% if primary_doc %}
+        <div class="small text-muted mt-2">
+          <strong>Document SHA-256:</strong>
+          <span class="ot-mono text-break">{{ primary_doc.sha256_hash }}</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Verification Checklist + Action Panels -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Verification Checklist</h5>
+      {% for item in offer.verification_checklist_json %}
+        <div class="d-flex align-items-start gap-2 border-bottom py-2">
+          {% if item.status == "PASS" %}
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+          {% elif item.status == "FAIL" %}
+            <i class="bi bi-x-circle-fill text-danger mt-1"></i>
+          {% else %}
+            <i class="bi bi-exclamation-circle-fill text-warning mt-1"></i>
+          {% endif %}
+          <div class="small">
+            <div class="fw-semibold">{{ item.item }}</div>
+            <div class="text-muted">{{ item.detail }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="ot-card p-4 h-100">
+      {% if passport %}
+        <div class="ot-passport-card p-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-info small fw-bold text-uppercase">Digital Offer Passport Issued</span>
+            <span class="badge {% if passport_verification.is_currently_valid %}bg-success{% else %}bg-danger{% endif %}">
+              {{ passport_verification.effective_status }}
+            </span>
+          </div>
+          <div class="h5 fw-bold ot-mono mb-1">{{ passport.passport_id }}</div>
+          <div class="small opacity-75 mb-3">
+            Confirmed by {{ passport.hr_verifier_name }} ({{ passport.issuing_company_name }})
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'verification:passport_detail' passport_id=passport.passport_id %}" class="btn btn-sm btn-ot-cyan">
+              Open QR Passport
+            </a>
+            <a href="{% url 'verification:public_verify_token' token=passport.verification_token %}" class="btn btn-sm btn-outline-light">
+              Public Verification Page
+            </a>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if can_hr_decide %}
+        <div class="border border-primary rounded-3 p-3 mb-3 bg-primary-subtle bg-opacity-10">
+          <h5 class="fw-bold mb-2">Authorized HR Confirmation</h5>
+          <p class="small text-muted">
+            Verify the extracted role, reference number, and compensation against your internal HR records before confirming.
+          </p>
+          <form method="post" action="{% url 'verification:hr_decide_offer' offer_id=offer.id %}">
+            {% csrf_token %}
+            <div class="mb-2">
+              <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="HR verification remarks or dispute reason..."></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" name="decision" value="confirm" class="btn btn-success flex-grow-1">
+                <i class="bi bi-patch-check me-1"></i>Confirm &amp; Issue Offer Passport
+              </button>
+              <button type="submit" name="decision" value="dispute" class="btn btn-outline-danger">
+                <i class="bi bi-x-octagon me-1"></i>Dispute Offer
+              </button>
+            </div>
+          </form>
+        </div>
+      {% elif user.id == offer.candidate_id and offer.verification_status != "VERIFIED" %}
+        <h5 class="fw-bold mb-2">Request Authorized HR Verification</h5>
+        <p class="small text-muted">
+          Route this offer to a verified employer's authorized HR queue so they can confirm authenticity and issue your Digital Offer Passport.
+        </p>
+        <form method="post" action="{% url 'verification:request_hr' offer_id=offer.id %}">
+          {% csrf_token %}
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Verified Employer</label>
+            {{ request_hr_form.company }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Optional Note for HR</label>
+            {{ request_hr_form.notes }}
+          </div>
+          <button type="submit" class="btn btn-ot-primary w-100">
+            <i class="bi bi-send-check me-1"></i>Send to Authorized HR Queue
+          </button>
+        </form>
+        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
+          <span class="small text-muted">Suspect impersonation or fee fraud?</span>
+          <a href="{% url 'trust_registry:fraud_center' %}" class="btn btn-sm btn-outline-danger">Report in Fraud Center</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ot-card p-4">
+  <h5 class="fw-bold mb-3">Verification Audit Timeline</h5>
+  <div class="ot-timeline">
+    {% for ev in events %}
+      <div class="ot-timeline-item">
+        <div class="d-flex justify-content-between flex-wrap gap-1">
+          <strong class="small">{{ ev.summary }}</strong>
+          <span class="text-muted small">{{ ev.created_at|date:"M d, Y H:i:s" }}</span>
+        </div>
+        {% if ev.notes %}
+          <div class="small text-muted mt-1">{{ ev.notes }}</div>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="text-muted small">No verification events recorded yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

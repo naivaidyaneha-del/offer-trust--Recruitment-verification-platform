@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Offer Trust — Verify Before You Trust{% endblock %}</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/offertrust.css' %}" rel="stylesheet">
+  <link href="{% static 'css/offertrust-formal.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <nav class="navbar navbar-expand-lg navbar-dark ot-navbar sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'core:landing' %}">
+        <span class="ot-brand-mark"><i class="bi bi-shield-check"></i></span>
+        <span>OFFER TRUST</span>
+        <span class="badge bg-info text-dark fw-semibold d-none d-md-inline-block" style="font-size: 0.7rem;">Verify Before You Trust</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#otTopNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="otTopNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'verification:public_verify_landing' %}">
+              Verify Passport
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'trust_registry:public_registry' %}">
+              Trust Registry
+            </a>
+          </li>
+          {% if user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'core:dashboard_redirect' %}">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          {% if user.is_authenticated %}
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-light position-relative dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-bell"></i>
+                {% if unread_notification_count > 0 %}
+                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-info text-dark">
+                    {{ unread_notification_count }}
+                  </span>
+                {% endif %}
+              </button>
+              <div class="dropdown-menu dropdown-menu-end shadow-lg p-2" style="width: 320px;">
+                <div class="d-flex justify-content-between align-items-center px-2 pb-2 border-bottom">
+                  <strong class="small">Notifications</strong>
+                  <form method="post" action="{% url 'core:mark_notifications_read' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button>
+                  </form>
+                </div>
+                {% for note in recent_notifications %}
+                  <a href="{{ note.link_url|default:'#' }}" class="dropdown-item rounded py-2 {% if not note.is_read %}bg-light{% endif %}">
+                    <div class="small fw-semibold text-wrap">{{ note.title }}</div>
+                    <div class="text-muted text-wrap" style="font-size: 0.78rem;">{{ note.message|truncatechars:90 }}</div>
+                  </a>
+                {% empty %}
+                  <div class="px-2 py-3 text-muted small text-center">No notifications yet.</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <span class="badge bg-light text-dark px-2 py-1 d-none d-sm-inline">
+              {{ user.display_name }} &middot; {{ user.get_role_display }}
+            </span>
+            <form method="post" action="{% url 'core:logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-info">Sign Out</button>
+            </form>
+          {% else %}
+            <a href="{% url 'core:login' %}" class="btn btn-sm btn-outline-light">Sign In</a>
+            <a href="{% url 'core:register' %}" class="btn btn-sm btn-ot-cyan">Get Started</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  {% block layout %}
+    <div class="{% if user.is_authenticated and not hide_sidebar %}ot-shell{% endif %}">
+      {% if user.is_authenticated and not hide_sidebar %}
+        {% include "partials/sidebar.html" %}
+      {% endif %}
+      <main class="{% if user.is_authenticated and not hide_sidebar %}ot-main{% endif %}">
+        <div class="{% if not user.is_authenticated or hide_sidebar %}container pt-3{% endif %}">
+          {% include "partials/messages.html" %}
+        </div>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  {% endblock %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="{% static 'js/offertrust.js' %}" defer></script>
+  <aside class="ot-chat" id="offerTrustChat" data-chat-api="{% url 'core:assistant_chat' %}" aria-label="Offer Trust assistant">
+    <button type="button" class="ot-chat-launcher" id="chatLauncher" aria-expanded="false" aria-controls="chatPanel" title="Open Offer Trust Assistant">
+      <span class="ot-chat-launcher-icon"><i class="bi bi-stars"></i></span>
+      <span class="ot-chat-launcher-label">
+        <span class="fw-bold">Trust Assistant</span>
+        <small>Instant guidance</small>
+      </span>
+      <span class="ot-chat-online" aria-label="Online"></span>
+    </button>
+
+    <section class="ot-chat-panel" id="chatPanel" aria-labelledby="chatTitle" hidden>
+      <header class="ot-chat-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="ot-chat-avatar"><i class="bi bi-shield-check"></i></span>
+          <div>
+            <div class="fw-bold" id="chatTitle">Offer Trust Assistant</div>
+            <div class="ot-chat-status"><span></span> Secure help center</div>
+          </div>
+        </div>
+        <button type="button" class="ot-chat-close" id="chatClose" aria-label="Close assistant">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <div class="ot-chat-messages" id="chatMessages" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions text">
+        <div class="ot-chat-message ot-chat-message-bot">
+          <div class="ot-chat-bubble">
+            <p style="margin:0;white-space:pre-wrap"><strong>Welcome to Offer Trust.</strong>
+I can guide you through offer safety, passport checks, salary privacy, and fraud reporting.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ot-chat-suggestions" id="chatSuggestions">
+        <button type="button" data-chat-message="How do I verify a passport?">Verify passport</button>
+        <button type="button" data-chat-message="How can I upload an offer letter?">Upload offer</button>
+        <button type="button" data-chat-message="What are common fraud signs?">Fraud warning</button>
+        <button type="button" data-chat-message="How does the Salary Vault work?">Salary Vault</button>
+      </div>
+
+      <div id="chatVoiceStatus" class="ot-chat-voice-status" role="status" aria-live="polite" hidden></div>
+      <form class="ot-chat-form" id="chatForm">
+        {% csrf_token %}
+        <input id="chatInput" type="text" autocomplete="off" maxlength="500" placeholder="Ask about offer safety..." aria-label="Message the Offer Trust assistant">
+        <button type="button" class="ot-chat-voice" id="chatMic" aria-label="Start voice input" title="Start voice input">
+          <i class="bi bi-mic-fill"></i>
+        </button>
+        <button type="button" class="ot-chat-voice" id="chatVoiceToggle" aria-label="Turn spoken replies on" aria-pressed="false" title="Turn spoken replies on">
+          <i class="bi bi-volume-mute-fill"></i>
+        </button>
+        <button type="submit" aria-label="Send message">
+          <span class="ot-send-icon"><i class="bi bi-send-fill"></i></span>
+          <span class="ot-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+    </section>
+  </aside>
+  <button type="button" class="ot-back-to-top" id="backToTop" aria-label="Back to top" title="Back to top">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

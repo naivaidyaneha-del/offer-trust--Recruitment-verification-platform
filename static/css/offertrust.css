@@ -1,0 +1,1000 @@
+:root {
+  --ot-navy: #0a192f;
+  --ot-navy-mid: #102a43;
+  --ot-slate: #334e68;
+  --ot-bg: #f4f7fb;
+  --ot-card: #ffffff;
+  --ot-blue: #2563eb;
+  --ot-cyan: #06b6d4;
+  --ot-cyan-soft: rgba(6, 182, 212, 0.12);
+  --ot-border: #e2e8f0;
+  --ot-success: #059669;
+  --ot-warning: #d97706;
+  --ot-danger: #dc2626;
+  --ot-sidebar-width: 260px;
+  --ot-navbar-height: 60px;
+}
+
+/* Inter font with display swap to avoid FOIT */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--ot-bg);
+  color: #0f172a;
+  min-height: 100vh;
+  /* Prevent horizontal scroll from overflow issues */
+  overflow-x: hidden;
+}
+
+.ot-navbar {
+  background: linear-gradient(90deg, var(--ot-navy) 0%, var(--ot-navy-mid) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ot-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--ot-cyan), var(--ot-blue));
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.35);
+}
+
+.ot-hero {
+  background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.22), transparent 45%),
+              linear-gradient(135deg, #071326 0%, #0a192f 55%, #102a43 100%);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.ot-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(6, 182, 212, 0.14);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  color: #67e8f9;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ot-live-strip {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(7, 19, 38, 0.38);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+.ot-section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #0369a1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ot-feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.ot-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.10);
+}
+
+.ot-shell {
+  display: flex;
+  min-height: calc(100vh - var(--ot-navbar-height));
+  align-items: flex-start;
+}
+
+.ot-sidebar {
+  width: var(--ot-sidebar-width);
+  flex-shrink: 0;
+  background: var(--ot-navy);
+  color: #cbd5e1;
+  padding: 1.25rem 0.9rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  /* Sticky sidebar so it stays visible while scrolling content */
+  position: sticky;
+  top: var(--ot-navbar-height);
+  height: calc(100vh - var(--ot-navbar-height));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.12) transparent;
+}
+
+.ot-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+.ot-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.ot-sidebar .nav-link {
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: all 0.15s ease;
+}
+
+.ot-sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.ot-sidebar .nav-link.active {
+  background: linear-gradient(90deg, rgba(6, 182, 212, 0.22), rgba(37, 99, 235, 0.25));
+  color: #ffffff;
+  border-left: 3px solid var(--ot-cyan);
+}
+
+.ot-main {
+  flex: 1;
+  padding: 1.75rem;
+  min-width: 0;
+  /* Ensure content doesn't overflow on small cells */
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Fix text overflow in table cells — long emails & hashes */
+.table td,
+.table th {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 0; /* required for table-layout:fixed to work, harmless otherwise */
+}
+
+/* Force table to be responsive and not cause page-width explosions */
+.table-responsive .table {
+  min-width: 100%;
+  word-break: break-word;
+}
+
+.ot-card {
+  background: var(--ot-card);
+  border: 1px solid var(--ot-border);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ot-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.ot-kpi-card {
+  background: var(--ot-card);
+  border: 1px solid var(--ot-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.ot-kpi-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--ot-cyan), var(--ot-blue));
+}
+
+.ot-passport-card {
+  background: linear-gradient(135deg, #0a192f 0%, #102a43 65%, #0f3460 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  box-shadow: 0 16px 36px rgba(10, 25, 47, 0.22);
+}
+
+.ot-dropzone {
+  border: 2px dashed #94a3b8;
+  border-radius: 14px;
+  background: #f8fafc;
+  padding: 2rem;
+  text-align: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ot-dropzone.dragover {
+  border-color: var(--ot-cyan);
+  background: var(--ot-cyan-soft);
+}
+
+.ot-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.ot-timeline {
+  border-left: 2px solid #cbd5e1;
+  padding-left: 1.25rem;
+  margin-left: 0.5rem;
+}
+
+.ot-timeline-item {
+  position: relative;
+  margin-bottom: 1.15rem;
+}
+
+.ot-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -1.63rem;
+  top: 0.28rem;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ot-cyan);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--ot-cyan);
+}
+
+.ot-risk-meter {
+  height: 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.btn-ot-primary {
+  background: linear-gradient(135deg, var(--ot-blue), #1d4ed8);
+  border: none;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-ot-primary:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  color: #ffffff;
+}
+
+.btn-ot-cyan {
+  background: linear-gradient(135deg, var(--ot-cyan), #0891b2);
+  border: none;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-ot-cyan:hover {
+  background: linear-gradient(135deg, #0891b2, #0e7490);
+  color: #ffffff;
+}
+
+.ot-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.ot-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* (Back-to-top styles are defined above with the chat widget for co-location clarity) */
+
+/* ============================================================
+   CHAT WIDGET — fixed bottom-right floating panel
+   BUG FIX: z-index hierarchy, panel height clamp, and proper
+   positioning so the chat launcher never overlaps back-to-top.
+   ============================================================ */
+.ot-chat {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1035;
+}
+
+.ot-chat.is-open .ot-chat-launcher {
+  display: none;
+}
+
+/* Back-to-top sits above chat launcher area */
+.ot-back-to-top {
+  position: fixed;
+  right: 1.25rem;
+  /* Place it above the chat launcher (launcher is ~58px + 1.25rem bottom) */
+  bottom: 5.5rem;
+  z-index: 1040;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ot-navy-mid);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(10, 25, 47, 0.25);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.ot-back-to-top.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.ot-back-to-top:hover {
+  background: var(--ot-blue);
+}
+
+.ot-chat-launcher {
+  height: 58px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 0.5rem 0.75rem 0.5rem 0.55rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #fff;
+  background: linear-gradient(135deg, #0f766e, #2563eb);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ot-chat-launcher:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.34);
+}
+
+.ot-chat-launcher-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 1.1rem;
+}
+
+.ot-chat-launcher-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  padding-right: 0.25rem;
+}
+
+.ot-chat-launcher-label small {
+  opacity: 0.75;
+  margin-top: 0.22rem;
+}
+
+.ot-chat-online {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #86efac;
+  box-shadow: 0 0 0 3px rgba(134, 239, 172, 0.18);
+}
+
+.ot-chat-panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(380px, calc(100vw - 2rem));
+  height: min(590px, calc(100vh - 2rem));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  flex-direction: column;
+}
+
+.ot-chat-panel:not([hidden]) {
+  display: flex;
+  animation: ot-chat-enter 0.2s ease-out;
+}
+
+@keyframes ot-chat-enter {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ot-chat-header {
+  min-height: 72px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  background: linear-gradient(135deg, #0a192f, #102a43);
+}
+
+.ot-chat-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #67e8f9;
+  background: rgba(6, 182, 212, 0.16);
+  border: 1px solid rgba(103, 232, 249, 0.18);
+}
+
+.ot-chat-status {
+  margin-top: 0.15rem;
+  color: #b8c7d9;
+  font-size: 0.75rem;
+}
+
+.ot-chat-status span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: #86efac;
+}
+
+.ot-chat-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ot-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+  background: #f8fafc;
+  scroll-behavior: smooth;
+}
+
+.ot-chat-message {
+  display: flex;
+  margin-bottom: 0.75rem;
+}
+
+.ot-chat-message-user {
+  justify-content: flex-end;
+}
+
+/* ============================================================
+   CHAT BUBBLE — text layout fix
+   BUG FIX: `display:block` on span was causing ALL spans inside
+   chat bubbles (including inline ones) to become block elements,
+   breaking the natural text flow. Only the descriptive subtitle
+   span should be block, not every span in content.
+   ============================================================ */
+.ot-chat-bubble {
+  max-width: 84%;
+  padding: 0.72rem 0.85rem;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  /* Prevent text overflow in narrow chat panel */
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* Only the DIRECT child strong (title) and span (subtitle) should be block */
+.ot-chat-bubble > strong,
+.ot-chat-bubble > span.ot-chat-subtitle {
+  display: block;
+}
+
+/* Subtitle span margin */
+.ot-chat-bubble > span.ot-chat-subtitle {
+  margin-top: 0.25rem;
+  color: inherit;
+  opacity: 0.86;
+}
+
+/* Do NOT globally set span to display:block — that breaks inline text */
+
+.ot-chat-message-bot .ot-chat-bubble {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-bottom-left-radius: 4px;
+}
+
+.ot-chat-message-user .ot-chat-bubble {
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+  border-bottom-right-radius: 4px;
+}
+
+.ot-chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.ot-chat-actions a {
+  color: #0369a1;
+  background: #e0f2fe;
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ot-chat-suggestions {
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem 0.35rem;
+  overflow-x: auto;
+  background: #fff;
+  border-top: 1px solid #eef2f7;
+}
+
+.ot-chat-suggestions button {
+  flex-shrink: 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 0.38rem 0.68rem;
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.ot-chat-form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem 0.75rem;
+  background: #fff;
+}
+
+.ot-chat-form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 0 0.8rem;
+  outline: none;
+}
+
+.ot-chat-form input:focus {
+  border-color: #0891b2;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.12);
+}
+
+.ot-chat-form button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+}
+
+.ot-chat-form button:disabled {
+  opacity: 0.55;
+}
+
+/* ============================================================
+   SALARY VAULT — Fields to Disclose checkbox list
+   BUG FIX: The default Bootstrap form-check uses float on the
+   input which caused checkbox labels to visually overlap.
+   We override with a clean flex-based layout.
+   ============================================================ */
+.ot-vault-field-options ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ot-vault-field-options li {
+  margin: 0;
+  padding: 0;
+  line-height: 1.4;
+}
+
+/* Reset any Bootstrap form-check defaults that cause overlap */
+.ot-vault-field-options .form-check {
+  padding-left: 0;
+  margin-bottom: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.ot-vault-field-options label {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  /* Prevent label from collapsing under checkbox */
+  flex: 1;
+  min-width: 0;
+}
+
+.ot-vault-field-options .form-check-input {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 4px 0 0 0;  /* align with text top */
+  float: none !important;  /* override Bootstrap float */
+  position: static !important;
+  vertical-align: top;
+}
+
+.ot-chat-typing {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 20px;
+}
+
+.ot-chat-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  animation: ot-chat-dot 1s infinite ease-in-out;
+}
+
+.ot-chat-typing i:nth-child(2) { animation-delay: 0.14s; }
+.ot-chat-typing i:nth-child(3) { animation-delay: 0.28s; }
+
+@keyframes ot-chat-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+.modal-backdrop {
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-reveal,
+  .ot-back-to-top {
+    transition: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ot-chat {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+  .ot-chat-launcher {
+    width: 58px;
+    padding: 0.5rem;
+  }
+  .ot-chat-launcher-label,
+  .ot-chat-online {
+    display: none;
+  }
+  .ot-chat-launcher-icon {
+    width: 42px;
+  }
+  .ot-chat-panel {
+    position: fixed;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: calc(100vw - 1rem);
+    height: calc(100dvh - 1rem);
+  }
+  /* On mobile, back-to-top sits above the chat launcher */
+  .ot-back-to-top {
+    right: 0.75rem;
+    bottom: 5rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .ot-shell {
+    flex-direction: column;
+  }
+  .ot-sidebar {
+    width: 100%;
+    padding: 0.75rem;
+    /* On mobile, sidebar is not sticky — just flows naturally */
+    position: static;
+    height: auto;
+    overflow-y: visible;
+  }
+  .ot-main {
+    padding: 1rem;
+  }
+}
+
+/* ============================================================
+   TOAST NOTIFICATION SYSTEM
+   For non-blocking success/error messages triggered by JS
+   ============================================================ */
+.ot-toast-container {
+  position: fixed;
+  top: calc(var(--ot-navbar-height) + 0.75rem);
+  right: 1.25rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.ot-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  background: #fff;
+  border: 1px solid var(--ot-border);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  min-width: 260px;
+  max-width: 340px;
+  pointer-events: auto;
+  animation: ot-toast-in 0.25s ease-out;
+  transform-origin: top right;
+}
+
+.ot-toast.is-hiding {
+  animation: ot-toast-out 0.2s ease-in forwards;
+}
+
+@keyframes ot-toast-in {
+  from { opacity: 0; transform: scale(0.9) translateY(-6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes ot-toast-out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.9) translateY(-4px); }
+}
+
+.ot-toast-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ot-toast-success .ot-toast-icon { color: var(--ot-success); }
+.ot-toast-error   .ot-toast-icon { color: var(--ot-danger); }
+.ot-toast-info    .ot-toast-icon { color: var(--ot-blue); }
+.ot-toast-warning .ot-toast-icon { color: var(--ot-warning); }
+
+.ot-toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ot-toast-title {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #0f172a;
+}
+
+.ot-toast-message {
+  font-size: 0.8rem;
+  color: #475569;
+  margin-top: 0.1rem;
+  overflow-wrap: break-word;
+}
+
+.ot-toast-dismiss {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  font-size: 0.85rem;
+}
+
+/* ============================================================
+   QUICK RISK ANALYZER WIDGET
+   Enhanced interactive inline risk form
+   ============================================================ */
+.ot-risk-form-card {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  border: 1px solid #bae6fd;
+  border-radius: 16px;
+}
+
+.ot-risk-result {
+  animation: ot-risk-result-in 0.3s ease-out;
+}
+
+@keyframes ot-risk-result-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   ENHANCED CHAT PANEL FEATURES
+   ============================================================ */
+
+/* Chat quick replies rendered from API */
+.ot-chat-quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.ot-chat-quick-reply-btn {
+  flex-shrink: 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 0.3rem 0.6rem;
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ot-chat-quick-reply-btn:hover {
+  background: #dbeafe;
+}
+
+/* Chat message timestamp */
+.ot-chat-timestamp {
+  display: block;
+  text-align: center;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin: 0.4rem 0;
+}
+
+/* Loading spinner in chat submit button */
+.ot-chat-form button .ot-spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ot-spin 0.7s linear infinite;
+}
+
+.ot-chat-form button.is-loading .ot-spinner {
+  display: block;
+}
+
+.ot-chat-form button.is-loading .ot-send-icon {
+  display: none;
+}
+
+@keyframes ot-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Unread badge on chat launcher */
+.ot-chat-unread {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  background: #ef4444;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  display: none;
+}
+
+.ot-chat-launcher {
+  position: relative;
+}
+
+.ot-chat-unread.has-unread {
+  display: flex;
+}
+
+/* ============================================================
+   NAVBAR — improve overflow on small screens
+   ============================================================ */
+.ot-navbar .navbar-brand {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.ot-navbar .navbar-nav .nav-link {
+  white-space: nowrap;
+}
+
+/* Notification dropdown — ensure it's scrollable on small screens */
+.ot-notification-dropdown {
+  max-height: min(400px, 70vh);
+  overflow-y: auto;
+}
+
+/* ============================================================
+   KPI CARDS — improved number scaling
+   ============================================================ */
+.ot-kpi-card .h3 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+/* ============================================================
+   FORM IMPROVEMENTS
+   ============================================================ */
+.form-control:focus,
+.form-select:focus {
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+  border-color: var(--ot-cyan);
+}
+
+/* ============================================================
+   AUDIT LOG TABLE — make Details column wrap properly
+   ============================================================ */
+.ot-audit-table td:last-child {
+  max-width: 320px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ============================================================
+   ACCESSIBILITY — focus visible outline
+   ============================================================ */
+:focus-visible {
+  outline: 2px solid var(--ot-cyan);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   PRINT STYLES — basic printing cleanup
+   ============================================================ */
+@media print {
+  .ot-sidebar,
+  .ot-chat,
+  .ot-back-to-top,
+  .ot-navbar {
+    display: none !important;
+  }
+  .ot-main {
+    padding: 0;
+  }
+}

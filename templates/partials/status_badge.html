@@ -1,0 +1,11 @@
+{% if status == "VERIFIED" or status == "CONFIRMED" %}
+  <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-patch-check-fill me-1"></i>{{ label|default:status }}</span>
+{% elif status == "PENDING_HR" or status == "ANALYZED" or status == "PENDING" or status == "AWAITING_COMPANY_RESPONSE" or status == "UNDER_INVESTIGATION" %}
+  <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="bi bi-hourglass-split me-1"></i>{{ label|default:status }}</span>
+{% elif status == "NEEDS_REVIEW" or status == "REPORTED" or status == "APPEALED" %}
+  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ label|default:status }}</span>
+{% elif status == "DISPUTED" or status == "REVOKED" or status == "SUSPENDED" or status == "RESOLVED_VERIFIED_WARNING" %}
+  <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-shield-x me-1"></i>{{ label|default:status }}</span>
+{% else %}
+  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ label|default:status }}</span>
+{% endif %}
